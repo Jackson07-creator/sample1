@@ -118,24 +118,139 @@
     </footer>
   </div>
 
-  <!-- Start / End Modal -->
-  <div id="modalOverlay" class="modal-overlay">
+  <!-- Futuristic Main Menu -->
+  <div id="mainMenu" class="main-menu">
+    <canvas id="menuBgCanvas" class="menu-bg-canvas"></canvas>
+    <div class="menu-vignette"></div>
+
+    <div class="menu-shell">
+      <div class="menu-logo">
+        <div class="logo-emblem">
+          <span class="emblem-ring"></span>
+          <span class="emblem-core">G0287</span>
+        </div>
+        <h1 class="logo-title">SPACE COLONY</h1>
+        <p class="logo-subtitle">FRONTIER OUTPOST SIMULATION // BUILD • SURVIVE • EXPAND</p>
+      </div>
+
+      <!-- Primary Menu View -->
+      <nav id="menuHome" class="menu-nav">
+        <button id="btnMenuPlay" class="menu-btn primary">
+          <span class="btn-tag">01</span>
+          <span class="btn-text">PLAY</span>
+          <span class="btn-arrow">→</span>
+        </button>
+        <button id="btnMenuLevels" class="menu-btn">
+          <span class="btn-tag">02</span>
+          <span class="btn-text">LEVEL SELECTION</span>
+          <span class="btn-arrow">›</span>
+        </button>
+        <button id="btnMenuSettings" class="menu-btn">
+          <span class="btn-tag">03</span>
+          <span class="btn-text">SETTINGS</span>
+          <span class="btn-arrow">›</span>
+        </button>
+        <button id="btnMenuInstructions" class="menu-btn">
+          <span class="btn-tag">04</span>
+          <span class="btn-text">INSTRUCTIONS</span>
+          <span class="btn-arrow">›</span>
+        </button>
+      </nav>
+
+      <!-- Level Selection View -->
+      <section id="menuLevels" class="menu-subpanel hidden">
+        <div class="subpanel-header">
+          <h2>SELECT LANDING SECTOR</h2>
+          <button class="back-btn" data-back>← BACK</button>
+        </div>
+        <div class="level-grid" id="levelGrid">
+          <button class="level-card selected" data-level="alpha">
+            <div class="level-badge easy">STANDARD</div>
+            <h3>SECTOR ALPHA</h3>
+            <p>Tranquil Basin. Abundant ice &amp; ore, mild weather.</p>
+            <span class="level-meta">120 Ore • Low Hazard</span>
+          </button>
+          <button class="level-card" data-level="beta">
+            <div class="level-badge med">CHALLENGING</div>
+            <h3>SECTOR BETA</h3>
+            <p>Dustbelt Ridge. Frequent dust storms reduce solar output.</p>
+            <span class="level-meta">100 Ore • High Wind</span>
+          </button>
+          <button class="level-card" data-level="gamma">
+            <div class="level-badge hard">EXTREME</div>
+            <h3>SECTOR GAMMA</h3>
+            <p>Meteor Frontier. Heavy meteoroid activity; build turrets early.</p>
+            <span class="level-meta">90 Ore • Meteor Risk</span>
+          </button>
+        </div>
+        <button id="btnLaunchSelected" class="menu-btn primary compact">
+          <span class="btn-text">LAUNCH SELECTED SECTOR</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </section>
+
+      <!-- Settings View -->
+      <section id="menuSettings" class="menu-subpanel hidden">
+        <div class="subpanel-header">
+          <h2>SYSTEM SETTINGS</h2>
+          <button class="back-btn" data-back>← BACK</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Default Simulation Speed</span>
+            <select id="setDefaultSpeed">
+              <option value="1">1x (Normal)</option>
+              <option value="2">2x (Fast)</option>
+              <option value="4">4x (Ultra)</option>
+            </select>
+          </label>
+          <label class="setting-row">
+            <span>Show Grid Coordinates</span>
+            <input type="checkbox" id="setShowGrid" checked />
+          </label>
+          <label class="setting-row">
+            <span>Particle &amp; Laser Effects</span>
+            <input type="checkbox" id="setParticles" checked />
+          </label>
+        </div>
+      </section>
+
+      <!-- Instructions View -->
+      <section id="menuInstructions" class="menu-subpanel hidden">
+        <div class="subpanel-header">
+          <h2>COMMANDER BRIEFING</h2>
+          <button class="back-btn" data-back>← BACK</button>
+        </div>
+        <div class="instructions-body">
+          <p><strong>Objective:</strong> Keep Oxygen above 0% and grow your crew by balancing Power, Water, and Food.</p>
+          <ul>
+            <li><strong>Terrain:</strong> Place <em>Ice Extractors</em> on blue ice deposits and <em>Ore Mines</em> on amber mineral veins.</li>
+            <li><strong>Power Grid:</strong> Keep net Power ≥ 0. Negative power slows all production to 35%.</li>
+            <li><strong>Hazards:</strong> Dust storms dim Solar Arrays; Defence Turrets intercept incoming meteors.</li>
+          </ul>
+          <div class="modal-controls-hint">
+            <span><kbd>1-8</kbd> Build</span>
+            <span><kbd>X</kbd> Demolish</span>
+            <span><kbd>Space</kbd> Pause</span>
+            <span><kbd>Right-Click</kbd> Cancel</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="menu-footer">OUTPOST G0287 • COMMAND INTERFACE v1.0</div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="modalOverlay" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="modal-badge">OUTPOST G0287</div>
-      <h2 id="modalTitle">ESTABLISH COLONY</h2>
-      <p id="modalDesc">
-        You are the commander of Outpost G0287 on a barren frontier world.
-        Balance <strong>Power</strong>, <strong>Oxygen</strong>, <strong>Water</strong>, and <strong>Food</strong>
-        while expanding your crew. Place <em>Water Extractors</em> on blue ice deposits and
-        <em>Ore Mines</em> on amber mineral veins.
-      </p>
-      <div class="modal-controls-hint">
-        <span><kbd>1-8</kbd> Build</span>
-        <span><kbd>X</kbd> Demolish</span>
-        <span><kbd>Space</kbd> Pause</span>
-        <span><kbd>Right-Click</kbd> Cancel</span>
+      <h2 id="modalTitle">MISSION ENDED</h2>
+      <p id="modalDesc"></p>
+      <div class="modal-actions">
+        <button id="btnModalStart" class="primary-btn">PLAY AGAIN</button>
+        <button id="btnModalMenu" class="secondary-btn">MAIN MENU</button>
       </div>
-      <button id="btnModalStart" class="primary-btn">LAUNCH COLONY</button>
     </div>
   </div>
 

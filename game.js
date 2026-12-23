@@ -137,6 +137,67 @@
     }
   ];
 
+  const SECTORS = {
+    alpha: { name: 'Sector Alpha', ore: 120, dustChance: 0.18, meteorChance: 0.1 },
+    beta: { name: 'Sector Beta', ore: 100, dustChance: 0.35, meteorChance: 0.12 },
+    gamma: { name: 'Sector Gamma', ore: 90, dustChance: 0.2, meteorChance: 0.28 }
+  };
+
+  class MenuBackground {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.stars = Array.from({ length: 130 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        z: Math.random() * 0.8 + 0.2,
+        r: Math.random() * 1.6 + 0.3
+      }));
+      this.t = 0;
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+    }
+
+    resize() {
+      const dpr = window.devicePixelRatio || 1;
+      this.canvas.width = window.innerWidth * dpr;
+      this.canvas.height = window.innerHeight * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    render(dt) {
+      this.t += dt;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, w, h);
+
+      // Nebula glow
+      const g1 = ctx.createRadialGradient(w * 0.25, h * 0.3, 20, w * 0.25, h * 0.3, w * 0.45);
+      g1.addColorStop(0, 'rgba(56, 189, 248, 0.12)');
+      g1.addColorStop(1, 'transparent');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, w, h);
+
+      const g2 = ctx.createRadialGradient(w * 0.78, h * 0.72, 20, w * 0.78, h * 0.72, w * 0.4);
+      g2.addColorStop(0, 'rgba(167, 139, 250, 0.1)');
+      g2.addColorStop(1, 'transparent');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, w, h);
+
+      // Drifting stars
+      for (const s of this.stars) {
+        s.x -= dt * 0.012 * s.z;
+        if (s.x < 0) s.x = 1;
+        const alpha = 0.3 + 0.5 * Math.sin(this.t * 2 + s.x * 10);
+        ctx.fillStyle = `rgba(226, 232, 240, ${Math.max(0.15, alpha)})`;
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
   class ColonyGame {
     constructor() {
       this.canvas = document.getElementById('colonyCanvas');
@@ -158,6 +219,12 @@
       this.speed = 1;
       this.running = false;
       this.gameOver = false;
+      this.currentSector = 'alpha';
+      this.settings = {
+        showGrid: true,
+        particles: true
+      };
+      this.menuBg = new MenuBackground(document.getElementById('menuBgCanvas'));
 
       this.sol = 1;
       this.solTimer = 0;
@@ -228,12 +295,13 @@
       this.placeBuilding(startR, startC + 1, 'solar', true);
       this.placeBuilding(startR + 1, startC, 'oxygenator', true);
 
+      const sector = SECTORS[this.currentSector] || SECTORS.alpha;
       this.resources = {
         powerNet: 1,
         oxygen: 100,
         water: 60,
         food: 60,
-        ore: 120,
+        ore: sector.ore,
         pop: 4,
         popCap: 6,
         morale: 85
@@ -342,6 +410,52 @@
         document.getElementById('modalOverlay').classList.add('hidden');
         if (this.gameOver) this.resetColony();
         this.running = true;
+      });
+
+      document.getElementById('btnModalMenu').addEventListener('click', () => {
+        document.getElementById('modalOverlay').classList.add('hidden');
+        document.getElementById('mainMenu').classList.remove('hidden');
+        this.running = false;
+      });
+
+      // Main Menu Navigation
+      const showMenuView = (viewId) => {
+        ['menuHome', 'menuLevels', 'menuSettings', 'menuInstructions'].forEach((id) => {
+          document.getElementById(id).classList.toggle('hidden', id !== viewId);
+        });
+      };
+
+      const launchGame = () => {
+        document.getElementById('mainMenu').classList.add('hidden');
+        this.resetColony();
+        this.running = true;
+      };
+
+      document.getElementById('btnMenuPlay').addEventListener('click', launchGame);
+      document.getElementById('btnLaunchSelected').addEventListener('click', launchGame);
+      document.getElementById('btnMenuLevels').addEventListener('click', () => showMenuView('menuLevels'));
+      document.getElementById('btnMenuSettings').addEventListener('click', () => showMenuView('menuSettings'));
+      document.getElementById('btnMenuInstructions').addEventListener('click', () => showMenuView('menuInstructions'));
+      document.querySelectorAll('[data-back]').forEach((btn) => {
+        btn.addEventListener('click', () => showMenuView('menuHome'));
+      });
+
+      document.querySelectorAll('.level-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.level-card').forEach((c) => c.classList.remove('selected'));
+          card.classList.add('selected');
+          this.currentSector = card.dataset.level;
+        });
+      });
+
+      document.getElementById('setDefaultSpeed').addEventListener('change', (e) => {
+        this.setSpeed(Number(e.target.value));
+      });
+      document.getElementById('setShowGrid').addEventListener('change', (e) => {
+        this.settings.showGrid = e.target.checked;
+      });
+      document.getElementById('setParticles').addEventListener('change', (e) => {
+        this.settings.particles = e.target.checked;
       });
 
       window.addEventListener('keydown', (e) => {
@@ -928,6 +1042,9 @@
     loop(now) {
       const dt = Math.min(0.05, (now - (this.lastTime || now)) / 1000);
       this.lastTime = now;
+      if (!document.getElementById('mainMenu').classList.contains('hidden')) {
+        this.menuBg.render(dt);
+      }
       this.update(dt);
       this.render();
       requestAnimationFrame((t) => this.loop(t));
