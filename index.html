@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0287 Space Colony</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="brand">
+        <span class="brand-badge">G0287</span>
+        <h1>SPACE COLONY</h1>
+      </div>
+
+      <div class="resources-bar" id="resourcesBar">
+        <div class="res-item" title="Net Power (Produced / Consumed)">
+          <span class="res-icon power">⚡</span>
+          <div class="res-info">
+            <span class="res-label">POWER</span>
+            <span class="res-val" id="valPower">0</span>
+          </div>
+        </div>
+        <div class="res-item" title="Oxygen Level & Net/s">
+          <span class="res-icon oxygen">O₂</span>
+          <div class="res-info">
+            <span class="res-label">OXYGEN</span>
+            <span class="res-val" id="valOxygen">100</span>
+          </div>
+        </div>
+        <div class="res-item" title="Water Reserves">
+          <span class="res-icon water">💧</span>
+          <div class="res-info">
+            <span class="res-label">WATER</span>
+            <span class="res-val" id="valWater">60</span>
+          </div>
+        </div>
+        <div class="res-item" title="Food Reserves">
+          <span class="res-icon food">🌱</span>
+          <div class="res-info">
+            <span class="res-label">FOOD</span>
+            <span class="res-val" id="valFood">60</span>
+          </div>
+        </div>
+        <div class="res-item" title="Mineral Ore">
+          <span class="res-icon ore">⛏</span>
+          <div class="res-info">
+            <span class="res-label">ORE</span>
+            <span class="res-val" id="valOre">120</span>
+          </div>
+        </div>
+        <div class="res-item" title="Colonists / Housing Capacity">
+          <span class="res-icon pop">👨‍🚀</span>
+          <div class="res-info">
+            <span class="res-label">CREW</span>
+            <span class="res-val" id="valPop">4/6</span>
+          </div>
+        </div>
+        <div class="res-item" title="Colony Morale">
+          <span class="res-icon morale">★</span>
+          <div class="res-info">
+            <span class="res-label">MORALE</span>
+            <span class="res-val" id="valMorale">85%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="time-controls">
+        <div class="sol-counter">
+          <span class="sol-label">SOL</span>
+          <span id="valSol">1</span>
+        </div>
+        <div class="speed-btns">
+          <button class="speed-btn" data-speed="0" title="Pause (Space)">⏸</button>
+          <button class="speed-btn active" data-speed="1" title="Normal Speed">1x</button>
+          <button class="speed-btn" data-speed="2" title="Fast Speed">2x</button>
+          <button class="speed-btn" data-speed="4" title="Ultra Speed">4x</button>
+        </div>
+        <button id="btnReset" class="action-btn" title="Restart Colony">↺</button>
+      </div>
+    </header>
+
+    <!-- Main Single-Screen Workspace -->
+    <main class="workspace">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="colonyCanvas"></canvas>
+        <div id="weatherBanner" class="weather-banner hidden"></div>
+      </div>
+
+      <!-- Right Side Inspector & Event Log -->
+      <aside class="side-panel">
+        <section class="panel-box inspector" id="inspectorBox">
+          <h2>SECTOR INSPECTOR</h2>
+          <div id="inspectorContent" class="inspector-empty">
+            Click any tile or structure to inspect, toggle power, or upgrade.
+          </div>
+        </section>
+
+        <section class="panel-box event-log">
+          <h2>COLONY LOG</h2>
+          <ul id="eventList" class="event-list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Build Dock -->
+    <footer class="build-dock" id="buildDock">
+      <div class="build-palette" id="buildPalette"></div>
+      <div class="dock-tools">
+        <button class="tool-btn" id="btnDemolish" title="Demolish Structure (X)">
+          <span class="tool-key">X</span>
+          <span class="tool-icon">🗑</span>
+          <span class="tool-name">Demolish</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Start / End Modal -->
+  <div id="modalOverlay" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-badge">OUTPOST G0287</div>
+      <h2 id="modalTitle">ESTABLISH COLONY</h2>
+      <p id="modalDesc">
+        You are the commander of Outpost G0287 on a barren frontier world.
+        Balance <strong>Power</strong>, <strong>Oxygen</strong>, <strong>Water</strong>, and <strong>Food</strong>
+        while expanding your crew. Place <em>Water Extractors</em> on blue ice deposits and
+        <em>Ore Mines</em> on amber mineral veins.
+      </p>
+      <div class="modal-controls-hint">
+        <span><kbd>1-8</kbd> Build</span>
+        <span><kbd>X</kbd> Demolish</span>
+        <span><kbd>Space</kbd> Pause</span>
+        <span><kbd>Right-Click</kbd> Cancel</span>
+      </div>
+      <button id="btnModalStart" class="primary-btn">LAUNCH COLONY</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
